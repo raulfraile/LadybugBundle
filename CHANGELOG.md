@@ -1,0 +1,13 @@
+# Changelog
+
+## 2.0.0 (unreleased)
+
+See the [upgrade guide](UPGRADE-2.0.md).
+
+- Requires PHP 8.4, Symfony 7.4 or 8, and Ladybug 2
+- Added the option `format`
+- Removed the option `theme`
+- The options also apply to console commands
+- `LadybugDataCollector` and `Ladybug\Dumper` can be injected by type
+- Dumps in Twig are always HTML. Before, they were not escaped in Ajax requests
+- New profiler panel and toolbar item

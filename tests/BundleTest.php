@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace RaulFraile\Bundle\LadybugBundle\Tests;
+
+use Ladybug\Dumper;
+use Ladybug\Format;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
+use RaulFraile\Bundle\LadybugBundle\Tests\App\Kernel;
+use RaulFraile\Bundle\LadybugBundle\Tests\App\TestController;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\HttpKernel\Profiler\Profile;
+
+final class BundleTest extends WebTestCase
+{
+    protected static function createKernel(array $options = []): Kernel
+    {
+        return new Kernel('test', true, $options['config'] ?? [], $options['minimal'] ?? false);
+    }
+
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        getLadybug()->setOptions([]);
+    }
+
+    public function testDefaultOptions(): void
+    {
+        self::bootKernel();
+
+        self::assertSame(new Dumper()->getOptions(), getLadybug()->getOptions());
+    }
+
+    public function testOptionsApplyToHelpersAndServices(): void
+    {
+        $config = ['format' => 'json', 'expanded' => true, 'array_max_nesting_level' => 5, 'object_max_nesting_level' => 2];
+        self::bootKernel(['config' => $config]);
+        $dumper = self::getContainer()->get(Dumper::class);
+
+        self::assertSame(getLadybug(), $dumper);
+        self::assertSame(Format::Json, $dumper->getFormat());
+        self::assertTrue($dumper->getOption('expanded'));
+        self::assertSame(5, $dumper->getOption('array_max_nesting_level'));
+        self::assertSame(2, $dumper->getOption('object_max_nesting_level'));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function invalidConfigurations(): iterable
+    {
+        yield 'removed option' => [['theme' => 'modern']];
+        yield 'format' => [['format' => 'foo']];
+        yield 'level' => [['array_max_nesting_level' => 0]];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('invalidConfigurations')]
+    public function testInvalidConfiguration(array $config): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        self::bootKernel(['config' => $config]);
+    }
+
+    public function testHelperInController(): void
+    {
+        $client = self::createClient(['config' => ['format' => 'html']]);
+        $client->request('GET', '/helper');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('div.ladybug', 'array(2)');
+        self::assertSelectorTextContains('.lb-footer', 'TestController.php:');
+    }
+
+    public function testTwig(): void
+    {
+        $client = self::createClient(['config' => ['format' => 'text']]);
+        $client->request('GET', '/twig');
+
+        self::assertResponseIsSuccessful();
+        foreach (['function', 'long-function', 'filter', 'long-filter'] as $id) {
+            // The hostile value would not be shown as text if it was not escaped
+            self::assertSelectorTextContains('#'.$id.' .lb-string', TestController::HOSTILE);
+        }
+        self::assertSelectorTextContains('#function .lb-int', '5');
+    }
+
+    public function testProfiler(): void
+    {
+        $client = self::createClient();
+        $client->enableProfiler();
+        $client->request('GET', '/log');
+        self::assertResponseIsSuccessful();
+
+        $token = $this->profile($client)->getToken();
+        $crawler = $client->request('GET', '/_profiler/'.$token.'?panel=ladybug');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame(2, $crawler->filter('div.ladybug')->count());
+        self::assertSelectorTextContains('div.ladybug .lb-footer', 'TestController.php:20');
+        self::assertAnySelectorTextContains('div.ladybug .lb-string', TestController::HOSTILE);
+        self::assertAnySelectorTextContains('div.ladybug', 'object (Symfony\Component\HttpFoundation\Request)');
+
+        $client->request('GET', '/_wdt/'.$token);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.sf-toolbar-block-ladybug .sf-toolbar-value', '2');
+    }
+
+    public function testDumpsOfOtherRequestsAreNotShown(): void
+    {
+        $client = self::createClient();
+        $client->disableReboot();
+        foreach (['/log' => 2, '/nothing' => 0] as $url => $count) {
+            $client->enableProfiler();
+            $client->request('GET', $url);
+            self::assertCount($count, $this->collector($this->profile($client))->getDumps());
+        }
+
+        $client->request('GET', '/_profiler/'.$this->profile($client)->getToken().'?panel=ladybug');
+        self::assertSelectorTextContains('.empty', 'No variables were logged');
+    }
+
+    public function testSilenced(): void
+    {
+        $client = self::createClient(['config' => ['silenced' => true]]);
+        $client->enableProfiler();
+        $client->request('GET', '/log');
+
+        self::assertSame([], $this->collector($this->profile($client))->getDumps());
+    }
+
+    public function testWithoutTwigNorProfiler(): void
+    {
+        $client = self::createClient(['minimal' => true]);
+        $client->request('GET', '/log');
+
+        self::assertResponseIsSuccessful();
+        self::assertInstanceOf(LadybugDataCollector::class, self::getContainer()->get('ladybug'));
+    }
+
+    private function profile(KernelBrowser $client): Profile
+    {
+        $profile = $client->getProfile();
+        self::assertInstanceOf(Profile::class, $profile);
+
+        return $profile;
+    }
+
+    private function collector(Profile $profile): LadybugDataCollector
+    {
+        $collector = $profile->getCollector('ladybug');
+        self::assertInstanceOf(LadybugDataCollector::class, $collector);
+
+        return $collector;
+    }
+}

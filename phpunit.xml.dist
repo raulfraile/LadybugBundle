@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<phpunit bootstrap="./Tests/bootstrap.php" colors="true">
-
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         displayDetailsOnAllIssues="true"
+         failOnAllIssues="true">
+    <php>
+        <server name="KERNEL_CLASS" value="RaulFraile\Bundle\LadybugBundle\Tests\App\Kernel"/>
+        <server name="APP_ENV" value="test" force="true"/>
+    </php>
     <testsuites>
-        <testsuite name="LadybugBundle test suite">
-            <directory suffix="Test.php">./Tests</directory>
+        <testsuite name="LadybugBundle">
+            <directory>tests</directory>
         </testsuite>
     </testsuites>
-
-    <filter>
-        <whitelist>
-            <directory>./</directory>
-            <exclude>
-                <directory>./Resources</directory>
-                <directory>./Tests</directory>
-                <directory>./vendor</directory>
-            </exclude>
-        </whitelist>
-    </filter>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
 </phpunit>

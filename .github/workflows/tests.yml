@@ -1,0 +1,35 @@
+name: Tests
+
+on:
+    push:
+        branches: [master]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    tests:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - { php: '8.4', symfony: '7.4.*' }
+                    - { php: '8.4', symfony: '8.*' }
+                    - { php: '8.5', symfony: '8.*' }
+                    - { php: '8.6', symfony: '8.*' }
+        env:
+            SYMFONY_REQUIRE: ${{ matrix.symfony }}
+        steps:
+            - uses: actions/checkout@v4
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  tools: flex
+                  coverage: none
+            - run: composer update --no-interaction --no-progress
+              env:
+                  COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+            - run: composer test
+            - run: composer analyse
