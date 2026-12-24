@@ -29,7 +29,8 @@ return static function (ContainerConfigurator $container): void {
         ->call('setOptions', [param('ladybug.options')])
         ->call('setFormat', ['html'])
         ->call('setInspectors', [service('ladybug.service_inspector')])
-        ->call('registerHelper', [LadybugDataCollector::class.'::log']);
+        ->call('registerHelper', [LadybugDataCollector::class.'::log'])
+        ->call('registerHelper', [LadybugExtension::class.'::dump']);
 
     $services->set('ladybug', LadybugDataCollector::class)
         ->args([service('ladybug.html_dumper')])
