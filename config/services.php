@@ -6,15 +6,21 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Ladybug\Dumper;
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
+use RaulFraile\Bundle\LadybugBundle\ServiceInspector;
 use RaulFraile\Bundle\LadybugBundle\Twig\LadybugExtension;
 use Twig\Extension\AbstractExtension;
 
 return static function (ContainerConfigurator $container): void {
     $services = $container->services();
 
-    // Shared with the helpers, and configured when the bundle boots
+    $services->set('ladybug.service_inspector', ServiceInspector::class)
+        ->args([tagged_iterator('ladybug.inspector')]);
+
+    // Shared with the helpers. The bundle gets it when booting to configure them
     $services->set('ladybug.dumper', Dumper::class)
         ->factory('getLadybug')
+        ->call('setOptions', [param('ladybug.options')])
+        ->call('setInspectors', [service('ladybug.service_inspector')])
         ->public()
         ->alias(Dumper::class, 'ladybug.dumper');
 
@@ -22,6 +28,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set('ladybug.html_dumper', Dumper::class)
         ->call('setOptions', [param('ladybug.options')])
         ->call('setFormat', ['html'])
+        ->call('setInspectors', [service('ladybug.service_inspector')])
         ->call('registerHelper', [LadybugDataCollector::class.'::log']);
 
     $services->set('ladybug', LadybugDataCollector::class)

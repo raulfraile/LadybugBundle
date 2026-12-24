@@ -9,6 +9,7 @@ use Ladybug\Format;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\Kernel;
+use RaulFraile\Bundle\LadybugBundle\Tests\App\MoneyInspector;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\TestController;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -26,6 +27,7 @@ final class BundleTest extends WebTestCase
     {
         parent::tearDown();
         getLadybug()->setOptions([]);
+        getLadybug()->setInspectors();
     }
 
     public function testDefaultOptions(): void
@@ -108,6 +110,27 @@ final class BundleTest extends WebTestCase
         // Without file
         self::assertSelectorExists('#string div.ladybug');
         self::assertSelectorNotExists('#string .lb-footer');
+    }
+
+    public function testInspectors(): void
+    {
+        $client = self::createClient(['config' => ['format' => 'llm']]);
+        $client->enableProfiler();
+        $client->request('GET', '/inspector');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#function .lb-string', '12.50 EUR');
+        self::assertStringEndsWith('Money("12.50 EUR")', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('12.50 EUR', $this->collector($this->profile($client))->getDumps()[0]);
+    }
+
+    public function testInspectorsAreCreatedOnlyWhenNeeded(): void
+    {
+        $client = self::createClient();
+        MoneyInspector::$instances = 0;
+        $client->request('GET', '/nothing');
+
+        self::assertSame(0, MoneyInspector::$instances);
     }
 
     public function testProfiler(): void

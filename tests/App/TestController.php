@@ -47,6 +47,16 @@ final class TestController
         return new Response($twig->render('nested.html.twig', ['value' => 1]));
     }
 
+    #[Route('/inspector')]
+    public function inspector(LadybugDataCollector $ladybug, Environment $twig): Response
+    {
+        $ladybug->log(new Money(1250));
+        ob_start();
+        ld(new Money(1250));
+
+        return new Response($twig->render('test.html.twig', ['value' => new Money(1250)]).ob_get_clean());
+    }
+
     #[Route('/nothing')]
     public function nothing(): Response
     {

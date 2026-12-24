@@ -66,6 +66,7 @@ final class Kernel extends BaseKernel
         }
 
         $container->services()->set(TestController::class)->autowire()->autoconfigure()->public();
+        $container->services()->set(MoneyInspector::class)->autoconfigure();
     }
 
     protected function configureRoutes(RoutingConfigurator $routes): void

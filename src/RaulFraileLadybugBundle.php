@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RaulFraile\Bundle\LadybugBundle;
 
 use Ladybug\Format;
+use Ladybug\Inspector\Inspector;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -52,6 +53,7 @@ final class RaulFraileLadybugBundle extends AbstractBundle
     {
         $container->parameters()->set('ladybug.options', $config);
         $container->import('../config/services.php');
+        $builder->registerForAutoconfiguration(Inspector::class)->addTag('ladybug.inspector');
     }
 
     /**
@@ -59,9 +61,6 @@ final class RaulFraileLadybugBundle extends AbstractBundle
      */
     public function boot(): void
     {
-        /** @var array<string, mixed> $options */
-        $options = $this->container?->getParameter('ladybug.options') ?? [];
-
-        getLadybug()->setOptions($options);
+        $this->container?->get('ladybug.dumper');
     }
 }

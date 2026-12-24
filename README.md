@@ -66,6 +66,27 @@ final class UserController extends AbstractController
 }
 ```
 
+### Custom inspectors
+
+To choose what to show of your own classes, create a service that implements `Ladybug\Inspector\Inspector`. With
+autoconfiguration, it's registered automatically; otherwise, add the tag `ladybug.inspector`:
+
+```php
+use Ladybug\Inspector\Inspector;
+use Ladybug\Node\Node;
+
+final class MoneyInspector implements Inspector
+{
+    public function inspect(mixed $value, \Closure $analyze): ?Node
+    {
+        return $value instanceof Money ? $analyze($value->format()) : null;
+    }
+}
+```
+
+If several support the same value, the one with the highest tag priority is used. See the
+[Ladybug documentation](https://github.com/raulfraile/ladybug/blob/2.x/doc/usage.md#custom-inspectors) for more.
+
 ## Configuration
 
 These are the default values:
@@ -73,7 +94,7 @@ These are the default values:
 ```yaml
 # config/packages/raul_fraile_ladybug.yaml
 raul_fraile_ladybug:
-    format: null                 # Format of the helpers: html, console, text, json, xml, yaml, toon or llm.
+    format: null                 # Format of the helpers: html, console, text, json, xml, toon or llm.
                                  # By default, it depends on the environment
     expanded: false              # Whether HTML blocks are open
     silenced: false              # Disables all the dumps

@@ -6,6 +6,7 @@ See the [upgrade guide](UPGRADE-2.0.md).
 
 - Requires PHP 8.4, Symfony 7.4 or 8, and Ladybug 2
 - Added the option `format`
+- Services that implement `Ladybug\Inspector\Inspector` are registered automatically
 - Removed the option `theme`
 - The options also apply to console commands
 - `LadybugDataCollector` and `Ladybug\Dumper` can be injected by type
