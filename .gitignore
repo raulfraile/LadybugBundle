@@ -1,4 +1,4 @@
-composer.lock
-composer.phar
 vendor
-phpunit.xml
+composer.lock
+.phpunit.cache
+.php-cs-fixer.cache
