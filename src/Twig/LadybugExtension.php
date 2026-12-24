@@ -21,13 +21,11 @@ final class LadybugExtension extends AbstractExtension
     /**
      * @param Dumper $ladybug Must be configured to return HTML, as the output is not escaped
      */
-    public function __construct(private readonly Dumper $ladybug)
-    {
-    }
+    public function __construct(private readonly Dumper $ladybug) {}
 
     public function getFilters(): array
     {
-        return array_map(fn (string $name): TwigFilter => new TwigFilter(
+        return array_map(fn(string $name): TwigFilter => new TwigFilter(
             $name,
             $this->dump(...),
             ['is_safe' => ['html']],
@@ -36,7 +34,7 @@ final class LadybugExtension extends AbstractExtension
 
     public function getFunctions(): array
     {
-        return array_map(fn (string $name): TwigFunction => new TwigFunction(
+        return array_map(fn(string $name): TwigFunction => new TwigFunction(
             $name,
             $this->dump(...),
             ['is_safe' => ['html']],

@@ -17,9 +17,7 @@ final readonly class ServiceInspector implements Inspector
     /**
      * @param iterable<Inspector> $inspectors
      */
-    public function __construct(private iterable $inspectors)
-    {
-    }
+    public function __construct(private iterable $inspectors) {}
 
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {

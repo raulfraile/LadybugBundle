@@ -18,6 +18,9 @@ use Symfony\Component\HttpKernel\Profiler\Profile;
 
 final class BundleTest extends WebTestCase
 {
+    /**
+     * @param array{config?: array<string, mixed>, minimal?: bool} $options
+     */
     protected static function createKernel(array $options = []): Kernel
     {
         return new Kernel('test', true, $options['config'] ?? [], $options['minimal'] ?? false);

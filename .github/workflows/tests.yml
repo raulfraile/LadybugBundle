@@ -33,3 +33,5 @@ jobs:
                   COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
             - run: composer test
             - run: composer analyse
+            - run: composer cs
+              if: matrix.php == '8.4' && matrix.symfony == '8.*'
