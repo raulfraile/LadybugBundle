@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (2026-12-24)
+
+- Added the option `backtrace`, to show the calls that led to the dump. Requires Ladybug 2.0.1
+
 ## 2.0.0
 
 See the [upgrade guide](UPGRADE-2.0.md).

@@ -98,6 +98,7 @@ raul_fraile_ladybug:
                                  # By default, it depends on the environment
     expanded: false              # Whether HTML blocks are open
     silenced: false              # Disables all the dumps
+    backtrace: false             # Shows the calls that led to the dump, in html, console and text
     array_max_nesting_level: 9   # Depth at which the contents of arrays are omitted
     object_max_nesting_level: 3  # Depth at which the contents of objects are omitted
 ```

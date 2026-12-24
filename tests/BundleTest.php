@@ -115,6 +115,26 @@ final class BundleTest extends WebTestCase
         self::assertSelectorNotExists('#string .lb-footer');
     }
 
+    public function testBacktrace(): void
+    {
+        $client = self::createClient(['config' => ['format' => 'html', 'backtrace' => true]]);
+
+        $client->request('GET', '/helper');
+        self::assertStringContainsString('Backtrace', $client->getResponse()->getContent() ?: '');
+        self::assertAnySelectorTextContains('div.ladybug .lb-body > div', 'TestController->helper');
+
+        $client->enableProfiler();
+        $client->request('GET', '/log');
+        $dump = $this->collector($this->profile($client))->getDumps()[0];
+        self::assertStringContainsString('TestController-&gt;log', $dump);
+        self::assertStringNotContainsString('LadybugDataCollector', $dump);
+
+        $client->request('GET', '/twig');
+        $twig = (string) $client->getResponse()->getContent();
+        self::assertStringContainsString('TestController-&gt;twig', $twig);
+        self::assertStringNotContainsString('LadybugExtension', $twig);
+    }
+
     public function testInspectors(): void
     {
         $client = self::createClient(['config' => ['format' => 'llm']]);
