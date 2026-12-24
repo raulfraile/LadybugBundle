@@ -92,6 +92,24 @@ final class BundleTest extends WebTestCase
         self::assertSelectorTextContains('#function .lb-int', '5');
     }
 
+    public function testTwigLocation(): void
+    {
+        $client = self::createClient();
+        $client->request('GET', '/twig');
+        self::assertSelectorTextSame('#function .lb-footer', __DIR__.'/App/templates/test.html.twig:2');
+        self::assertSelectorTextSame('#long-filter .lb-footer', __DIR__.'/App/templates/test.html.twig:5');
+
+        $client->request('GET', '/nested');
+        self::assertResponseIsSuccessful();
+        foreach (['macro' => 'nested.html.twig:4', 'block' => 'nested.html.twig:8', 'include' => 'included.html.twig:2', 'arrow' => 'nested.html.twig:12'] as $id => $location) {
+            self::assertSelectorTextSame('#'.$id.' .lb-footer', __DIR__.'/App/templates/'.$location);
+        }
+
+        // Without file
+        self::assertSelectorExists('#string div.ladybug');
+        self::assertSelectorNotExists('#string .lb-footer');
+    }
+
     public function testProfiler(): void
     {
         $client = self::createClient();
@@ -104,7 +122,7 @@ final class BundleTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSame(2, $crawler->filter('div.ladybug')->count());
-        self::assertSelectorTextContains('div.ladybug .lb-footer', 'TestController.php:20');
+        self::assertSelectorTextContains('div.ladybug .lb-footer', 'TestController.php:'.(new \ReflectionMethod(TestController::class, 'log')->getStartLine() + 2));
         self::assertAnySelectorTextContains('div.ladybug .lb-string', TestController::HOSTILE);
         self::assertAnySelectorTextContains('div.ladybug', 'object (Symfony\Component\HttpFoundation\Request)');
 

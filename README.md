@@ -45,6 +45,8 @@ As functions, which accept several values, or as filters. The long name is `lady
 {{ user|ld }}
 ```
 
+The dumps show the file and line of the template.
+
 ### Profiler
 
 To see the variables in the profiler instead of in the page, log them:

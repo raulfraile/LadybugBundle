@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Twig\Environment;
+use Twig\Extension\StringLoaderExtension;
 
 final class TestController
 {
@@ -36,6 +37,14 @@ final class TestController
     public function twig(Environment $twig): Response
     {
         return new Response($twig->render('test.html.twig', ['value' => self::HOSTILE]));
+    }
+
+    #[Route('/nested')]
+    public function nested(Environment $twig): Response
+    {
+        $twig->addExtension(new StringLoaderExtension());
+
+        return new Response($twig->render('nested.html.twig', ['value' => 1]));
     }
 
     #[Route('/nothing')]

@@ -10,4 +10,5 @@ See the [upgrade guide](UPGRADE-2.0.md).
 - The options also apply to console commands
 - `LadybugDataCollector` and `Ladybug\Dumper` can be injected by type
 - Dumps in Twig are always HTML. Before, they were not escaped in Ajax requests
+- Dumps in Twig show the file and line of the template instead of those of the compiled one
 - New profiler panel and toolbar item

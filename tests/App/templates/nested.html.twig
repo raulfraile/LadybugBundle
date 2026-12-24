@@ -1,0 +1,15 @@
+{% extends 'layout.html.twig' %}
+
+{% macro show(value) %}
+    <div id="macro">{{ ld(value) }}</div>
+{% endmacro %}
+
+{% block content %}
+    <div id="block">{{ ld(value) }}</div>
+    {{ include('included.html.twig') }}
+    {{ _self.show(value) }}
+    <div id="arrow">
+        {{ [value]|map(item => item|ld)|join|raw }}
+    </div>
+    <div id="string">{{ include(template_from_string('{{ ld(1) }}')) }}</div>
+{% endblock %}
