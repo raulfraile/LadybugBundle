@@ -41,11 +41,13 @@ final class LadybugDataCollector extends DataCollector
         return $this->data;
     }
 
+    #[\Override]
     public function collect(Request $request, Response $response, ?\Throwable $exception = null): void
     {
         // Variables are collected by log()
     }
 
+    #[\Override]
     public function getName(): string
     {
         return 'ladybug';
