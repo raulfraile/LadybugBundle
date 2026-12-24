@@ -34,7 +34,7 @@ ld($user);   // or ladybug_dump($user)
 ldd($user);  // or ladybug_dump_die($user)
 ```
 
-See the [Ladybug documentation](https://github.com/raulfraile/ladybug/blob/master/doc/usage.md) for the rest.
+See the [Ladybug documentation](https://github.com/raulfraile/ladybug/blob/main/doc/usage.md) for the rest.
 
 ### Twig
 
@@ -85,7 +85,7 @@ final class MoneyInspector implements Inspector
 ```
 
 If several support the same value, the one with the highest tag priority is used. See the
-[Ladybug documentation](https://github.com/raulfraile/ladybug/blob/master/doc/usage.md#custom-inspectors) for more.
+[Ladybug documentation](https://github.com/raulfraile/ladybug/blob/main/doc/usage.md#custom-inspectors) for more.
 
 ## Configuration
 
