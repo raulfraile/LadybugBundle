@@ -45,8 +45,6 @@
             "RaulFraile\\Bundle\\LadybugBundle\\Tests\\": "tests/"
         }
     },
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "scripts": {
         "test": "phpunit",
         "analyse": [
