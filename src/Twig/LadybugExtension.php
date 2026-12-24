@@ -23,6 +23,7 @@ final class LadybugExtension extends AbstractExtension
      */
     public function __construct(private readonly Dumper $ladybug) {}
 
+    #[\Override]
     public function getFilters(): array
     {
         return array_map(fn(string $name): TwigFilter => new TwigFilter(
@@ -32,6 +33,7 @@ final class LadybugExtension extends AbstractExtension
         ), self::NAMES);
     }
 
+    #[\Override]
     public function getFunctions(): array
     {
         return array_map(fn(string $name): TwigFunction => new TwigFunction(

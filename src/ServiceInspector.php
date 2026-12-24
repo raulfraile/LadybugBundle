@@ -19,6 +19,7 @@ final readonly class ServiceInspector implements Inspector
      */
     public function __construct(private iterable $inspectors) {}
 
+    #[\Override]
     public function inspect(mixed $value, \Closure $analyze): ?Node
     {
         foreach ($this->inspectors as $inspector) {

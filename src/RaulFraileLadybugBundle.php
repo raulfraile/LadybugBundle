@@ -16,6 +16,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 final class RaulFraileLadybugBundle extends AbstractBundle
 {
+    #[\Override]
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
@@ -53,6 +54,7 @@ final class RaulFraileLadybugBundle extends AbstractBundle
     /**
      * @param array<string, mixed> $config
      */
+    #[\Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $container->parameters()->set('ladybug.options', $config);
@@ -63,6 +65,7 @@ final class RaulFraileLadybugBundle extends AbstractBundle
     /**
      * Configures the helpers: ld(), ldd()...
      */
+    #[\Override]
     public function boot(): void
     {
         $this->container?->get('ladybug.dumper');
