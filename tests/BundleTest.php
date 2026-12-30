@@ -7,6 +7,7 @@ namespace RaulFraile\Bundle\LadybugBundle\Tests;
 use Ladybug\Dumper;
 use Ladybug\Format;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\Kernel;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\MoneyInspector;
@@ -207,6 +208,25 @@ final class BundleTest extends WebTestCase
             self::assertSame($secret, str_contains($dump, 'hunter2'));
             self::assertSame($wholeText, str_contains($dump, 'abcdefghij'));
             self::assertSame($lastItem, str_contains($dump, 'zzz'));
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[TestWith([[], false])]
+    #[TestWith([['summaries' => false], true])]
+    public function testSummariesApplyToTwigAndProfiler(array $config, bool $methods): void
+    {
+        $client = self::createClient(['config' => $config]);
+        $client->enableProfiler();
+        $client->request('GET', '/date');
+        self::assertResponseIsSuccessful();
+
+        $twig = $client->getCrawler()->filter('#function')->html();
+        foreach ([$twig, $this->collector($this->profile($client))->getDumps()[0]] as $dump) {
+            self::assertStringContainsString('2026-01-02', $dump);
+            self::assertSame($methods, str_contains($dump, 'getTimestamp'));
         }
     }
 

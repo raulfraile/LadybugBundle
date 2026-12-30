@@ -66,6 +66,10 @@ final class RaulFraileLadybugBundle extends AbstractBundle
                     ->min(0)
                     ->defaultValue(1_000)
                 ->end()
+                ->booleanNode('summaries')
+                    ->info('Shows only the relevant data of the classes included in PHP.')
+                    ->defaultTrue()
+                ->end()
             ->end();
     }
 

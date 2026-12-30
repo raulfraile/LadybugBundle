@@ -47,6 +47,15 @@ final class TestController
         return new Response($twig->render('test.html.twig', ['value' => $value]));
     }
 
+    #[Route('/date')]
+    public function date(LadybugDataCollector $ladybug, Environment $twig): Response
+    {
+        $value = new \DateTimeImmutable('2026-01-02');
+        $ladybug->log($value);
+
+        return new Response($twig->render('test.html.twig', ['value' => $value]));
+    }
+
     #[Route('/log-exception')]
     public function logException(): Response
     {

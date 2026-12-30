@@ -123,6 +123,7 @@ raul_fraile_ladybug:
     hide_secrets: true           # Hides passwords, tokens, API keys and similar values
     max_string_length: 10000     # Characters at which strings are cut. 0 for no limit
     max_items: 1000              # Items of each array that are shown. 0 for no limit
+    summaries: true              # Shows only the relevant data of the classes included in PHP, such as dates
 ```
 
 Twig and the profiler always use HTML. Inject `Ladybug\Dumper` to get the instance used by the helpers.
