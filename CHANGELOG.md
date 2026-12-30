@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.4.0 (unreleased)
+## 2.4.0 (2026-12-30)
 
 - Added the command `ladybug:logged`, which prints the variables of the last request that logged something, in a compact
   format
