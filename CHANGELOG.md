@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.2.0 (unreleased)
+## 2.2.0 (2026-12-30)
 
 - Added the options `hide_secrets`, `max_string_length` and `max_items`, which also apply to Twig and the profiler.
   Requires Ladybug 2.1
