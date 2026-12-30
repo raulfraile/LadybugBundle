@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 (unreleased)
+## 2.1.0 (2026-12-30)
 
 - Added the helper `ladybug_log()`, to log variables in the profiler without injecting any service (#53)
 - Added the Twig function and filter `ladybug_log` (#22)
