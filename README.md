@@ -1,4 +1,8 @@
-# LadybugBundle
+<p align="center">
+  <img src="doc/images/logo.svg" width="128" height="128" alt="">
+</p>
+
+<h1 align="center">LadybugBundle</h1>
 
 Symfony bundle for [Ladybug](https://github.com/raulfraile/ladybug), a simple PHP variable dumper. It adds:
 
