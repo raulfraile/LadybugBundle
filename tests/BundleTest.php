@@ -6,15 +6,20 @@ namespace RaulFraile\Bundle\LadybugBundle\Tests;
 
 use Ladybug\Dumper;
 use Ladybug\Format;
+use Ladybug\Location;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
+use RaulFraile\Bundle\LadybugBundle\Mate\LadybugCollectorFormatter;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\Kernel;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\MoneyInspector;
 use RaulFraile\Bundle\LadybugBundle\Tests\App\TestController;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpKernel\DataCollector\DataCollector;
 use Symfony\Component\HttpKernel\Profiler\Profile;
 
 final class BundleTest extends WebTestCase
@@ -301,6 +306,69 @@ final class BundleTest extends WebTestCase
         $client->request('GET', '/log');
 
         self::assertSame([], $this->collector($this->profile($client))->getDumps());
+    }
+
+    public function testLoggedCommand(): void
+    {
+        $client = self::createClient();
+        $client->enableProfiler();
+        $client->request('GET', '/limits');
+        $client->request('GET', '/log-helper');
+        $token = $client->getResponse()->headers->get('X-Debug-Token');
+        $client->request('GET', '/nothing');
+        $kernel = self::$kernel;
+        self::assertNotNull($kernel);
+        $command = new CommandTester(new Application($kernel)->find('ladybug:logged'));
+
+        // The last one did not log anything
+        self::assertSame(0, $command->execute([]));
+        self::assertMatchesRegularExpression(
+            '~^GET http://localhost/log-helper [\d-]+ [\d:]+ '.$token."\n\nTestController\.php:\d+\n\"<script>alert\(1\)</script>\"\n5\n$~",
+            $command->getDisplay(),
+        );
+
+        self::assertSame(0, $command->execute(['--url' => '/limits']));
+        self::assertStringContainsString('{password:(hidden),text:"abcdefghij",last:"zzz"}', $command->getDisplay());
+        $command->execute(['--url' => '/limits', '--format' => 'text']);
+        self::assertStringContainsString('[last]: string(3) "zzz"', $command->getDisplay());
+        self::assertStringNotContainsString('hunter2', $command->getDisplay());
+
+        self::assertSame(0, $command->execute(['token' => $token, '--format' => 'toon']));
+        self::assertSame(1, $command->execute(['token' => 'unknown']));
+        self::assertSame(1, $command->execute(['--url' => '/unknown']));
+        self::assertSame(2, $command->execute(['--format' => 'html']));
+        self::assertStringContainsString('llm, toon, text', $command->getDisplay());
+    }
+
+    public function testLoggedCommandWithoutProfiler(): void
+    {
+        $command = new CommandTester(new Application(self::bootKernel(['minimal' => true]))->find('ladybug:logged'));
+
+        self::assertSame(1, $command->execute([]));
+        self::assertStringContainsString('profiler is not enabled', $command->getDisplay());
+    }
+
+    public function testMateFormatter(): void
+    {
+        $collector = new LadybugDataCollector(new Dumper());
+        $collector->logAt(new Location('/app/src/Foo.php', 7), ['password' => 'hunter2', 'id' => 1], null);
+        $formatter = new LadybugCollectorFormatter('/app');
+
+        self::assertSame('ladybug', $formatter->getName());
+        self::assertSame(
+            ['logs' => [['location' => 'src/Foo.php:7', 'variables' => "{password:(hidden),id:1}\nnull"]]],
+            $formatter->format($collector),
+        );
+        self::assertSame(['log_count' => 1], $formatter->getSummary($collector));
+    }
+
+    public function testProfilesOfPreviousVersions(): void
+    {
+        $collector = new LadybugDataCollector(new Dumper());
+        new \ReflectionProperty(DataCollector::class, 'data')->setValue($collector, ['<div>old</div>']);
+
+        self::assertSame(['<div>old</div>'], $collector->getDumps());
+        self::assertSame([['location' => null, 'formats' => []]], $collector->getLogs());
     }
 
     public function testWithoutTwigNorProfiler(): void
