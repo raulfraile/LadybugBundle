@@ -30,7 +30,10 @@ return static function (ContainerConfigurator $container): void {
         ->call('setFormat', ['html'])
         ->call('setInspectors', [service('ladybug.service_inspector')])
         ->call('registerHelper', [LadybugDataCollector::class.'::log'])
-        ->call('registerHelper', [LadybugExtension::class.'::dump']);
+        ->call('registerHelper', [LadybugDataCollector::class.'::logAt'])
+        ->call('registerHelper', ['ladybug_log'])
+        ->call('registerHelper', [LadybugExtension::class.'::dump'])
+        ->call('registerHelper', [LadybugExtension::class.'::log']);
 
     $services->set('ladybug', LadybugDataCollector::class)
         ->args([service('ladybug.html_dumper')])
@@ -40,7 +43,7 @@ return static function (ContainerConfigurator $container): void {
 
     if (class_exists(AbstractExtension::class)) {
         $services->set('ladybug.twig_extension', LadybugExtension::class)
-            ->args([service('ladybug.html_dumper')])
+            ->args([service('ladybug.html_dumper'), service('ladybug')])
             ->tag('twig.extension');
     }
 };

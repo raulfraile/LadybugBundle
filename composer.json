@@ -38,7 +38,8 @@
     "autoload": {
         "psr-4": {
             "RaulFraile\\Bundle\\LadybugBundle\\": "src/"
-        }
+        },
+        "files": ["src/helpers.php"]
     },
     "autoload-dev": {
         "psr-4": {
@@ -56,7 +57,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "2.0.x-dev"
+            "dev-main": "2.1.x-dev"
         }
     }
 }

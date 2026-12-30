@@ -49,7 +49,22 @@ The dumps show the file and line of the template.
 
 ### Profiler
 
-To see the variables in the profiler instead of in the page, log them:
+To see the variables in the profiler instead of in the page, log them from anywhere:
+
+```php
+ladybug_log($user, $products);
+```
+
+Or from a template, as a function or a filter:
+
+```twig
+{{ ladybug_log(user, products) }}
+{{ user|ladybug_log }}
+```
+
+They are kept if the request ends with an exception, so you can see them in the profile linked from the error page.
+
+`ladybug_log()` only exists where the package is installed. If you prefer to inject a service, use the data collector:
 
 ```php
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;

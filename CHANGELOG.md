@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 (unreleased)
+
+- Added the helper `ladybug_log()`, to log variables in the profiler without injecting any service (#53)
+- Added the Twig function and filter `ladybug_log` (#22)
+
 ## 2.0.1 (2026-12-24)
 
 - Added the option `backtrace`, to show the calls that led to the dump. Requires Ladybug 2.0.1

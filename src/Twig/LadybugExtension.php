@@ -6,41 +6,50 @@ namespace RaulFraile\Bundle\LadybugBundle\Twig;
 
 use Ladybug\Dumper;
 use Ladybug\Location;
+use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
 use Twig\Extension\AbstractExtension;
 use Twig\Template;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
 /**
- * Functions and filters "ladybug_dump" and "ld".
+ * Functions and filters "ladybug_dump", "ld" and "ladybug_log".
  */
 final class LadybugExtension extends AbstractExtension
 {
-    private const array NAMES = ['ladybug_dump', 'ld'];
+    private const array METHODS = ['ladybug_dump' => 'dump', 'ld' => 'dump', 'ladybug_log' => 'log'];
 
     /**
      * @param Dumper $ladybug Must be configured to return HTML, as the output is not escaped
      */
-    public function __construct(private readonly Dumper $ladybug) {}
+    public function __construct(private readonly Dumper $ladybug, private readonly LadybugDataCollector $collector) {}
 
     #[\Override]
     public function getFilters(): array
     {
-        return array_map(fn(string $name): TwigFilter => new TwigFilter(
+        return array_map(fn(string $name, string $method): TwigFilter => new TwigFilter(
             $name,
-            $this->dump(...),
+            [$this, $method],
             ['is_safe' => ['html']],
-        ), self::NAMES);
+        ), array_keys(self::METHODS), self::METHODS);
     }
 
     #[\Override]
     public function getFunctions(): array
     {
-        return array_map(fn(string $name): TwigFunction => new TwigFunction(
+        return array_map(fn(string $name, string $method): TwigFunction => new TwigFunction(
             $name,
-            $this->dump(...),
+            [$this, $method],
             ['is_safe' => ['html']],
-        ), self::NAMES);
+        ), array_keys(self::METHODS), self::METHODS);
+    }
+
+    /**
+     * Shows the variables in the profiler instead of in the page.
+     */
+    public function log(mixed ...$variables): void
+    {
+        $this->collector->logAt($this->location(), ...$variables);
     }
 
     public function dump(mixed ...$variables): string
