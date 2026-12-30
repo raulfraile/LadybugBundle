@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0 (unreleased)
+
+- Added the command `ladybug:logged`, which prints the variables of the last request that logged something, in a compact
+  format
+- Symfony AI Mate shows those variables in the same format, instead of the HTML of the profiler. It includes a skill for AI
+  assistants
+
 ## 2.3.0 (2026-12-30)
 
 - Added the option `summaries`, which also applies to Twig and the profiler. By default, only the relevant data of the

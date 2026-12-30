@@ -85,6 +85,30 @@ final class UserController extends AbstractController
 }
 ```
 
+### AI assistants
+
+An assistant can log a variable with `ladybug_log()`, repeat the request, and read its value in the console:
+
+```bash
+bin/console ladybug:logged                # The last request that logged something
+bin/console ladybug:logged --format=toon  # llm (by default), toon or text
+bin/console ladybug:logged --url=/orders  # Only requests whose URL contains this text
+```
+
+```
+GET http://localhost/orders/7 2026-01-02 10:00:00 a1b2c3
+
+src/Controller/OrderController.php:25
+App\Entity\Order{-id:7,-total:"12.50",-apiToken:(hidden)}
+```
+
+It needs the profiler. With [Symfony AI Mate](https://symfony.com/doc/current/ai/components/mate.html) and its Symfony
+extension, the assistant can also read them over MCP, in the `ladybug` collector of each profile, and gets a skill that
+explains all this.
+
+Passwords and tokens are not shown, but **other personal data, such as names and emails, is**, and the assistant sends what it
+reads to its provider.
+
 ### Custom inspectors
 
 To choose what to show of your own classes, create a service that implements `Ladybug\Inspector\Inspector`. With

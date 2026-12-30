@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Ladybug\Dumper;
+use RaulFraile\Bundle\LadybugBundle\Command\LoggedCommand;
 use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
 use RaulFraile\Bundle\LadybugBundle\ServiceInspector;
 use RaulFraile\Bundle\LadybugBundle\Twig\LadybugExtension;
+use Symfony\Component\Console\Command\Command;
 use Twig\Extension\AbstractExtension;
 
 return static function (ContainerConfigurator $container): void {
@@ -40,6 +42,12 @@ return static function (ContainerConfigurator $container): void {
         ->public()
         ->tag('data_collector', ['id' => 'ladybug', 'template' => '@RaulFraileLadybug/collector.html.twig'])
         ->alias(LadybugDataCollector::class, 'ladybug');
+
+    if (class_exists(Command::class)) {
+        $services->set('ladybug.logged_command', LoggedCommand::class)
+            ->args([service('profiler')->nullOnInvalid(), param('kernel.project_dir')])
+            ->tag('console.command');
+    }
 
     if (class_exists(AbstractExtension::class)) {
         $services->set('ladybug.twig_extension', LadybugExtension::class)

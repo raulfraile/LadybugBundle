@@ -15,6 +15,9 @@ use Symfony\Component\HttpKernel\DataCollector\DataCollector;
  */
 final class LadybugDataCollector extends DataCollector
 {
+    /** Those of the command ladybug:logged. The others take much more space in the profile */
+    public const array FORMATS = ['llm', 'toon', 'text'];
+
     public function __construct(private readonly Dumper $ladybug)
     {
         $this->data = [];
@@ -25,7 +28,7 @@ final class LadybugDataCollector extends DataCollector
      */
     public function log(mixed ...$variables): void
     {
-        $this->add($this->ladybug->dump(...$variables));
+        $this->logAt(Location::detect([strtolower(self::class.'::log'), 'ladybug_log']), ...$variables);
     }
 
     /**
@@ -35,15 +38,19 @@ final class LadybugDataCollector extends DataCollector
      */
     public function logAt(?Location $location, mixed ...$variables): void
     {
-        $this->add($this->ladybug->dumpAt($location, ...$variables));
-    }
-
-    private function add(string $dump): void
-    {
+        $html = $this->ladybug->dumpAt($location, ...$variables);
         // Empty if Ladybug is silenced
-        if ('' !== $dump && is_array($this->data)) {
-            $this->data[] = $dump;
+        if ('' === $html || !is_array($this->data)) {
+            return;
         }
+
+        $ladybug = clone $this->ladybug;
+        $formats = [];
+        foreach (self::FORMATS as $format) {
+            $ladybug->setFormat($format);
+            $formats[$format] = $ladybug->dumpAt(null, ...$variables);
+        }
+        $this->data[] = ['html' => $html, 'location' => null !== $location ? (string) $location : null, 'formats' => $formats];
     }
 
     /**
@@ -51,8 +58,35 @@ final class LadybugDataCollector extends DataCollector
      */
     public function getDumps(): array
     {
-        /** @var list<string> */
-        return $this->data;
+        return array_column($this->entries(), 'html');
+    }
+
+    /**
+     * The same as getDumps(), in the formats of FORMATS.
+     *
+     * @return list<array{location: string|null, formats: array<string, string>}>
+     */
+    public function getLogs(): array
+    {
+        return array_map(
+            static fn(array $entry): array => ['location' => $entry['location'], 'formats' => $entry['formats']],
+            $this->entries(),
+        );
+    }
+
+    /**
+     * @return list<array{html: string, location: string|null, formats: array<string, string>}>
+     */
+    private function entries(): array
+    {
+        /** @var list<string|array{html: string, location: string|null, formats: array<string, string>}> $data */
+        $data = $this->data;
+
+        // Profiles saved before 2.4 only have the HTML
+        return array_map(
+            static fn(string|array $entry): array => is_string($entry) ? ['html' => $entry, 'location' => null, 'formats' => []] : $entry,
+            $data,
+        );
     }
 
     #[\Override]
