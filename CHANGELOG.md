@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.1 (unreleased)
+
+- The package no longer includes tests nor documentation
+
 ## 2.1.0 (2026-12-30)
 
 - Added the helper `ladybug_log()`, to log variables in the profiler without injecting any service (#53)
