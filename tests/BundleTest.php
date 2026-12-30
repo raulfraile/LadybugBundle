@@ -61,6 +61,8 @@ final class BundleTest extends WebTestCase
         yield 'removed option' => [['theme' => 'modern']];
         yield 'format' => [['format' => 'foo']];
         yield 'level' => [['array_max_nesting_level' => 0]];
+        yield 'string length' => [['max_string_length' => -1]];
+        yield 'items' => [['max_items' => -1]];
     }
 
     /**
@@ -175,6 +177,37 @@ final class BundleTest extends WebTestCase
         $client->request('GET', '/_wdt/'.$token);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('.sf-toolbar-block-ladybug .sf-toolbar-value', '2');
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, bool, bool, bool}>
+     */
+    public static function limits(): iterable
+    {
+        yield 'default' => [[], false, true, true];
+        yield 'secrets' => [['hide_secrets' => false], true, true, true];
+        yield 'string length' => [['max_string_length' => 5], false, false, true];
+        yield 'items' => [['max_items' => 2], false, true, false];
+        yield 'no limits' => [['hide_secrets' => false, 'max_string_length' => 0, 'max_items' => 0], true, true, true];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    #[DataProvider('limits')]
+    public function testLimitsApplyToTwigAndProfiler(array $config, bool $secret, bool $wholeText, bool $lastItem): void
+    {
+        $client = self::createClient(['config' => $config]);
+        $client->enableProfiler();
+        $client->request('GET', '/limits');
+        self::assertResponseIsSuccessful();
+
+        $twig = $client->getCrawler()->filter('#function')->html();
+        foreach ([$twig, $this->collector($this->profile($client))->getDumps()[0]] as $dump) {
+            self::assertSame($secret, str_contains($dump, 'hunter2'));
+            self::assertSame($wholeText, str_contains($dump, 'abcdefghij'));
+            self::assertSame($lastItem, str_contains($dump, 'zzz'));
+        }
     }
 
     public function testLogHelper(): void

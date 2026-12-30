@@ -52,6 +52,20 @@ final class RaulFraileLadybugBundle extends AbstractBundle
                     ->min(1)
                     ->defaultValue(3)
                 ->end()
+                ->booleanNode('hide_secrets')
+                    ->info('Hides passwords, tokens, API keys and similar values.')
+                    ->defaultTrue()
+                ->end()
+                ->integerNode('max_string_length')
+                    ->info('Characters at which strings are cut. 0 for no limit.')
+                    ->min(0)
+                    ->defaultValue(10_000)
+                ->end()
+                ->integerNode('max_items')
+                    ->info('Items of each array that are shown. 0 for no limit.')
+                    ->min(0)
+                    ->defaultValue(1_000)
+                ->end()
             ->end();
     }
 
