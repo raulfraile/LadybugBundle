@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RaulFraile\Bundle\LadybugBundle\DataCollector;
 
 use Ladybug\Dumper;
+use Ladybug\Location;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\DataCollector\DataCollector;
@@ -24,8 +25,21 @@ final class LadybugDataCollector extends DataCollector
      */
     public function log(mixed ...$variables): void
     {
-        $dump = $this->ladybug->dump(...$variables);
+        $this->add($this->ladybug->dump(...$variables));
+    }
 
+    /**
+     * Like log(), but shows the given location instead of detecting it.
+     *
+     * @param Location|null $location Null to not show any location
+     */
+    public function logAt(?Location $location, mixed ...$variables): void
+    {
+        $this->add($this->ladybug->dumpAt($location, ...$variables));
+    }
+
+    private function add(string $dump): void
+    {
         // Empty if Ladybug is silenced
         if ('' !== $dump && is_array($this->data)) {
             $this->data[] = $dump;

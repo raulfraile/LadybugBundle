@@ -6,6 +6,7 @@ namespace RaulFraile\Bundle\LadybugBundle;
 
 use Ladybug\Format;
 use Ladybug\Inspector\Inspector;
+use RaulFraile\Bundle\LadybugBundle\DataCollector\LadybugDataCollector;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -16,6 +17,9 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  */
 final class RaulFraileLadybugBundle extends AbstractBundle
 {
+    /** Bundle of the last kernel that was booted */
+    private static ?self $booted = null;
+
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void
     {
@@ -63,11 +67,27 @@ final class RaulFraileLadybugBundle extends AbstractBundle
     }
 
     /**
-     * Configures the helpers: ld(), ldd()...
+     * Configures the helpers: ld(), ldd(), ladybug_log()...
      */
     #[\Override]
     public function boot(): void
     {
         $this->container?->get('ladybug.dumper');
+        self::$booted = $this;
+    }
+
+    /**
+     * Collector used by ladybug_log(), which can't get it injected.
+     *
+     * @internal
+     *
+     * @return LadybugDataCollector|null Null if there is no booted kernel with this bundle
+     */
+    public static function collector(): ?LadybugDataCollector
+    {
+        // The kernel removes the container from the bundle when it shuts down
+        $collector = self::$booted?->container?->get('ladybug');
+
+        return $collector instanceof LadybugDataCollector ? $collector : null;
     }
 }

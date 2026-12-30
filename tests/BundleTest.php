@@ -177,6 +177,56 @@ final class BundleTest extends WebTestCase
         self::assertSelectorTextContains('.sf-toolbar-block-ladybug .sf-toolbar-value', '2');
     }
 
+    public function testLogHelper(): void
+    {
+        $client = self::createClient();
+        $client->enableProfiler();
+        $client->request('GET', '/log-helper');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('div.ladybug');
+        $dumps = $this->collector($this->profile($client))->getDumps();
+        self::assertCount(1, $dumps);
+        self::assertStringContainsString(htmlspecialchars(TestController::HOSTILE), $dumps[0]);
+        self::assertStringContainsString('TestController.php:'.(new \ReflectionMethod(TestController::class, 'logHelper')->getStartLine() + 2), $dumps[0]);
+    }
+
+    public function testLogHelperWithoutKernel(): void
+    {
+        self::bootKernel();
+        self::ensureKernelShutdown();
+
+        $this->expectOutputString('');
+        ladybug_log('foo');
+    }
+
+    public function testLogInTwig(): void
+    {
+        $client = self::createClient(['config' => ['backtrace' => true]]);
+        $client->enableProfiler();
+        $client->request('GET', '/log-twig');
+
+        self::assertSame("<p></p>\n<p></p>\n", $client->getResponse()->getContent());
+        $dumps = $this->collector($this->profile($client))->getDumps();
+        self::assertCount(2, $dumps);
+        foreach ($dumps as $i => $dump) {
+            self::assertStringContainsString(htmlspecialchars(TestController::HOSTILE), $dump);
+            self::assertStringContainsString('log.html.twig:'.($i + 1), $dump);
+            self::assertStringNotContainsString('LadybugExtension', $dump);
+            self::assertStringNotContainsString('LadybugDataCollector', $dump);
+        }
+    }
+
+    public function testLogsAreKeptIfThereIsAnException(): void
+    {
+        $client = self::createClient();
+        $client->enableProfiler();
+        $client->request('GET', '/log-exception');
+
+        self::assertResponseStatusCodeSame(500);
+        self::assertStringContainsString('before', $this->collector($this->profile($client))->getDumps()[0]);
+    }
+
     public function testDumpsOfOtherRequestsAreNotShown(): void
     {
         $client = self::createClient();

@@ -24,6 +24,28 @@ final class TestController
         return new Response('<html><body>Hello</body></html>');
     }
 
+    #[Route('/log-helper')]
+    public function logHelper(): Response
+    {
+        ladybug_log(self::HOSTILE, 5);
+
+        return new Response('<html><body>Hello</body></html>');
+    }
+
+    #[Route('/log-twig')]
+    public function logTwig(Environment $twig): Response
+    {
+        return new Response($twig->render('log.html.twig', ['value' => self::HOSTILE]));
+    }
+
+    #[Route('/log-exception')]
+    public function logException(): Response
+    {
+        ladybug_log('before');
+
+        throw new \RuntimeException('Failed');
+    }
+
     #[Route('/helper')]
     public function helper(): Response
     {
