@@ -1,7 +1,9 @@
 # Changelog
 
-## 2.2.1
+## 2.3.0
 
+- Added the option `summaries`, which also applies to Twig and the profiler. By default, only the relevant data of the
+  classes included in PHP is shown. Requires Ladybug 2.2
 - New icon in the profiler, which adapts to its colours
 
 ## 2.2.0 (2026-12-30)
