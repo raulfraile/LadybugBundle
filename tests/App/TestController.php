@@ -38,6 +38,15 @@ final class TestController
         return new Response($twig->render('log.html.twig', ['value' => self::HOSTILE]));
     }
 
+    #[Route('/limits')]
+    public function limits(LadybugDataCollector $ladybug, Environment $twig): Response
+    {
+        $value = ['password' => 'hunter2', 'text' => 'abcdefghij', 'last' => 'zzz'];
+        $ladybug->log($value);
+
+        return new Response($twig->render('test.html.twig', ['value' => $value]));
+    }
+
     #[Route('/log-exception')]
     public function logException(): Response
     {

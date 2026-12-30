@@ -116,6 +116,9 @@ raul_fraile_ladybug:
     backtrace: false             # Shows the calls that led to the dump, in html, console and text
     array_max_nesting_level: 9   # Depth at which the contents of arrays are omitted
     object_max_nesting_level: 3  # Depth at which the contents of objects are omitted
+    hide_secrets: true           # Hides passwords, tokens, API keys and similar values
+    max_string_length: 10000     # Characters at which strings are cut. 0 for no limit
+    max_items: 1000              # Items of each array that are shown. 0 for no limit
 ```
 
 Twig and the profiler always use HTML. Inject `Ladybug\Dumper` to get the instance used by the helpers.
